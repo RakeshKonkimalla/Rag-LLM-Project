@@ -9,7 +9,6 @@ from typing import List, Dict, Tuple
 from dotenv import load_dotenv
 import streamlit as st
 from PyPDF2 import PdfReader
-from fastembed import TextEmbedding
 import numpy as np
 import faiss
 import requests
@@ -21,13 +20,17 @@ load_dotenv()
 # ----------------------------
 SUBJECTS = ["C","C++","C#","Python","Java","Java Script","Ruby", "Frontend-Web development","Backend-Web development", "Mathematics", "Physics", "Chemistry"]
 STORE_DIR = "store"
-EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2" # more relaiable and lightweight
+EMBEDDING_CACHE_DIR = os.path.join(
+    os.getenv("LOCALAPPDATA", os.path.expanduser("~")),
+    "RAG-Llm-Project",
+    "fastembed_cache",
+)
+EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2" 
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 200
 BATCH_EMBED = 256
 TOP_K = 5
 
-# Grok API config
 GROK_API_KEY = os.getenv("GROK_AI_API_KEY")
 GROK_API_URL = "https://api.groq.com/openai/v1"
 GROK_MODEL = "openai/gpt-oss-20b"
@@ -74,11 +77,15 @@ def chunk_text(text: str, size: int, overlap: int) -> List[str]:
 # ----------------------------
 @st.cache_resource(show_spinner=False)
 def load_embedding_model():
-    return TextEmbedding(model_name="sentence-transformers/all-MiniLM-L6-v2")
+    from fastembed import TextEmbedding
 
-embed_model = load_embedding_model()
+    return TextEmbedding(
+        model_name="sentence-transformers/all-MiniLM-L6-v2",
+        cache_dir=EMBEDDING_CACHE_DIR,
+    )
 
 def get_embeddings(texts: List[str]) -> np.ndarray:
+    embed_model = load_embedding_model()
     return np.array(list(embed_model.embed(texts)))
 
 # ----------------------------
@@ -232,18 +239,32 @@ def call_grok_api(question: str, context_chunks: List[str]) -> Tuple[bool, str]:
     if len(ctx) > 20000:
         ctx = ctx[-20000:]
     messages = [
-        {"role": "system", "content": f"Use this context to answer the user's question. If the context is not relevant to the question, mention that content is not sufficient, so generating generic answer for this case:\n\n{ctx}"},
+        {"role": "system", "content": f"Answer the user's question using this context. Keep the answer concise. If the context is insufficient, say so.\n\n{ctx}"},
         {"role": "user", "content": question},
     ]
-    payload = {"model": GROK_MODEL, "messages": messages, "max_tokens": 800, "temperature": 0}
+    payload = {
+        "model": GROK_MODEL,
+        "messages": messages,
+        "max_tokens": 1200,
+        "temperature": 0,
+        "reasoning_effort": "low",
+    }
 
     try:
         resp = requests.post(url, headers=headers, json=payload, timeout=60)
         resp.raise_for_status()
         data = resp.json()
-        if "choices" in data:
-            return True, data["choices"][0]["message"]["content"]
-        return False, "Unexpected response."
+        choices = data.get("choices")
+        if not choices:
+            return False, "Groq returned no answer choices."
+
+        answer = choices[0].get("message", {}).get("content")
+        if not isinstance(answer, str) or not answer.strip():
+            if choices[0].get("finish_reason") == "length":
+                return False, "Groq ran out of response tokens before producing an answer. Please try a shorter question."
+            return False, "Groq returned an empty answer. Please try again."
+
+        return True, answer.strip()
     except Exception as e:
         return False, str(e)
 
@@ -319,19 +340,17 @@ with col2:
                 if not chunks:
                     st.warning("No matching chunks found.")
                 else:
-                    # Display the top 5 chunks on screen
-                    st.markdown("**Top 5 retrieved chunks:**")
-                    for i, chunk in enumerate(chunks):
-                        st.markdown(f"**Chunk {i+1} — file: {chunk.get('file_name', '-')}, UID: {chunk.get('uid','-')}**")
-                        st.write(chunk.get("text", ""))
-                        st.write("---")
-
-                    # Call Grok API
                     ctxs = [c["text"] for c in chunks]
                     ok, ans = call_grok_api(question, ctxs)
                     if ok:
                         st.subheader("Answer")
-                        st.write(ans)
+                        st.markdown(ans)
                     else:
                         st.error(ans)
+
+                    with st.expander("Top 5 retrieved chunks"):
+                        for i, chunk in enumerate(chunks):
+                            st.markdown(f"**Chunk {i+1} — file: {chunk.get('file_name', '-')}, UID: {chunk.get('uid','-')}**")
+                            st.write(chunk.get("text", ""))
+                            st.write("---")
     st.markdown('</div>', unsafe_allow_html=True)
