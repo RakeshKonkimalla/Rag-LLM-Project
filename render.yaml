@@ -1,0 +1,40 @@
+# Render Blueprint: one free, single-process FastAPI web service.
+# Deploys only after the commit's CI checks pass on the linked branch (main).
+# Secrets are never stored here; every `sync: false` value is entered in the Render dashboard.
+services:
+  - type: web
+    name: notant
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: pip install --upgrade pip && pip install -r requirements-web.txt
+    # Single worker on purpose: sign-in sessions live in process memory.
+    # --no-access-log keeps one-time email-link tokens out of logs.
+    # HTTPS APP_BASE_URL enables Secure cookies without trusting arbitrary forwarded headers.
+    startCommand: python -m uvicorn web.server:app --host 0.0.0.0 --port $PORT --workers 1 --no-access-log
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.18"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      # Exact public https URL, e.g. https://notant.onrender.com (or your custom domain).
+      - key: APP_BASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      # Verified Supabase UUID allowed to open /admin/feedback.
+      - key: NOTANT_ADMIN_USER_ID
+        sync: false
+      # Private Supabase PostgreSQL connection string for feedback. The free
+      # instance disk is ephemeral, so feedback must not be stored locally.
+      - key: NOTANT_FEEDBACK_BACKEND
+        value: postgres
+      - key: NOTANT_FEEDBACK_DATABASE_URL
+        sync: false

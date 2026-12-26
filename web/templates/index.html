@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/notant.svg" type="image/svg+xml">
+<title>Notant | Make sense of your notes</title>
+<meta name="description" content="Study with your own course notes. Choose a few readings, ask a question, and follow each answer back to its source.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/shelf.css">
+<script src="/static/drop-files.js" defer></script><script src="/static/shelf.js" defer></script>
+<script src="/static/local-library.js" defer></script>
+<script src="/static/notice.js" defer></script>
+<script src="/static/feedback.js" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="brand"><img src="/static/notant.svg" alt="" width="34" height="34"><span>Notant</span></div>
+  <div class="account" id="account" hidden>
+    <a class="btn" id="admin-inbox" href="/admin/feedback" hidden>Feedback inbox</a>
+    <button type="button" class="btn ghost" id="logout-btn" aria-label="Log out"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M10 12h11m-4-4 4 4-4 4"/></svg><span class="tip" aria-hidden="true">Log out</span></button>
+  </div>
+</header>
+
+<div class="banner" id="banner" role="status" aria-live="polite" hidden></div>
+
+<main id="main">
+  <p class="loading" id="boot">Loading your workspace…</p>
+
+  <section id="auth-view" class="auth" hidden aria-labelledby="auth-title">
+    <div class="auth-intro">
+      <svg class="notebook" viewBox="0 0 150 104" fill="none" aria-hidden="true"><g stroke-width="2" stroke-linejoin="round"><path d="m18 78 66 16 48-23-67-17z" fill="#e1d9fa" stroke="#564886"/><path d="m18 71 66 16 48-23-67-17z" fill="#fafbff" stroke="#564886"/><path d="m21 57 65 15 43-22-65-14z" fill="#d2e9df" stroke="#226451"/><path d="m22 52 63 14 43-21-63-15z" fill="#fff" stroke="#226451"/><path d="m27 35 66 15 36-21-64-14z" fill="#257460" stroke="#194e44"/><path d="m41 31 64 14m-42-21 27 6" stroke="#d9eee3"/><path d="m90 47-9 6 1-6-5 3 9-5" fill="#d4bdf4" stroke="#564886"/></g></svg>
+      <h1 id="auth-title">Make sense of your notes.</h1>
+      <p>For the part of the lecture that didn’t quite click. Start with a question and find the passage that helps it make sense.</p>
+      <a class="link" href="/static/preview/index.html">Explore a sample shelf</a>
+    </div>
+    <div class="auth-card">
+      <div class="tabs" role="group" aria-label="Account action">
+        <button type="button" class="tab" id="tab-login" aria-pressed="true">Sign in</button>
+        <button type="button" class="tab" id="tab-register" aria-pressed="false">Create account</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <h2 id="auth-form-title">Sign in</h2>
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field" id="auth-password-field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="8">
+          <p class="hint" id="auth-password-hint" hidden>Use at least 8 characters.</p>
+        </div>
+        <p class="form-msg" id="auth-msg" role="alert"></p>
+        <button type="submit" class="btn primary wide" id="auth-submit">Sign in</button>
+        <div class="links">
+          <button type="button" class="link" id="forgot-btn">Forgot password</button>
+          <button type="button" class="link" id="resend-btn">Resend confirmation email</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="reset-view" class="auth" hidden aria-labelledby="reset-title">
+    <div class="auth-card solo">
+      <form id="reset-form" novalidate>
+        <h1 id="reset-title" class="h2">Choose a new password</h1>
+        <div class="field">
+          <label for="reset-password">New password</label>
+          <input id="reset-password" type="password" autocomplete="new-password" required minlength="8">
+          <p class="hint">Use at least 8 characters.</p>
+        </div>
+        <p class="form-msg" id="reset-msg" role="alert"></p>
+        <button type="submit" class="btn primary wide">Save new password</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="app-view" class="workspace" hidden>
+    <header class="collection-hero"><div><small>Personal collection</small><h1 class="shelf-title">Your study shelf.</h1></div><svg viewBox="0 0 184 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5"><path d="m19 71 68-43 79 27-69 47zM19 62l68-43 79 27-69 47zM19 53l68-43 79 27-69 47z"/><path d="m51 38 63 22m-52-29 49 17"/></g></svg></header>
+    <button type="button" class="btn lib-toggle" id="lib-toggle" aria-expanded="false" aria-controls="library">
+      Library <span class="count" id="lib-toggle-count">0 selected</span>
+    </button>
+
+    <aside class="library" id="library" aria-label="Library">
+      <div class="panel">
+        <h2>Study collection</h2>
+        <details class="storage-info"><summary>Saved on this browser</summary><p>Return here with the same account to see your shelf. Clearing site data removes it, so keep your original files. When you ask, your question and matching excerpts go to Groq.</p></details>
+        <div class="field">
+          <label for="subject-select">Choose a subject</label>
+          <select id="subject-select"></select>
+        </div>
+        <form id="subject-form" class="inline-form" novalidate>
+          <label for="subject-new" class="sr">New subject name</label>
+          <input id="subject-new" type="text" maxlength="60" placeholder="New subject name" autocomplete="off">
+          <button type="submit" class="btn">Add subject</button>
+        </form>
+        <p class="form-msg" id="subject-msg" role="alert"></p>
+      </div>
+
+      <div class="panel">
+        <h2>Source shelf</h2>
+        <form id="upload-form" class="upload" novalidate>
+          <label for="file-input" class="btn wide">Drop files here or choose files</label>
+          <input id="file-input" class="sr-file" type="file" accept=".pdf,.txt" multiple>
+          <p class="hint" id="upload-name" aria-live="polite">PDF or TXT · up to 50 MB per file</p>
+          <button type="submit" class="btn primary wide" id="upload-btn" disabled>Save to this browser</button>
+        </form>
+        <p class="form-msg" id="upload-msg" role="status"></p>
+
+        <div class="files-head">
+          <span class="count" id="files-count" aria-live="polite">0 of 0 selected</span>
+          <span class="mini">
+            <button type="button" class="link" id="select-all">Select all</button>
+            <button type="button" class="link" id="select-none">Clear selection</button>
+          </span>
+        </div>
+        <label class="sr" for="shelf-search">Search filenames</label><input id="shelf-search" type="search" placeholder="Search filenames…">
+        <ul class="files" id="file-list" aria-label="Files to search"></ul>
+        <div class="shelf-pager"><span id="shelf-range" aria-live="polite"></span><button type="button" id="shelf-prev" aria-label="Previous files">‹</button><button type="button" id="shelf-next" aria-label="Next files">›</button></div>
+        <p class="empty" id="files-empty" hidden>No files in this subject yet. Upload one to get started.</p>
+      </div>
+    </aside>
+
+    <div class="study-layout">
+      <div class="study-column">
+        <form id="ask-form" class="question-strip" novalidate>
+          <label for="question">Your question</label>
+          <div><input type="text" id="question" maxlength="2000" placeholder="Type your question…"><button type="submit" class="btn primary" id="ask-btn" disabled>Ask</button></div>
+          <p class="form-msg" id="ask-msg" role="alert"></p>
+        </form>
+        <section id="answer-box" aria-label="Study answers" aria-live="polite" aria-busy="false" hidden><div id="answer-text"></div></section>
+      </div>
+      <aside class="passage-panel" aria-labelledby="passage-heading"><h2 id="passage-heading">Source passages</h2><div id="passages"></div><p id="passage-empty">Open a numbered citation to read the passage behind an answer.</p></aside>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"><span>© <span id="copyright-year">2026</span> Notant. All rights reserved.</span><button id="open-feedback" class="btn">Feedback &amp; feature requests</button></footer>
+<div id="feedback-confirmation" role="status" class="notice"></div>
+<dialog id="feedback-dialog" aria-labelledby="feedback-title"><div class="dialog-head"><h2 id="feedback-title">Help shape Notant</h2><button class="btn" id="close-feedback" aria-label="Close feedback form">×</button></div>
+<form id="feedback-form"><label for="feedback-kind">What’s on your mind?</label><select id="feedback-kind"><option>Feedback</option><option>Feature request</option></select><label for="feedback-message">Your note</label><textarea id="feedback-message" required maxlength="2000" placeholder="What could make studying easier?"></textarea><p class="hint">Sign in to send. Your message is saved for the Notant team; your notes aren’t attached.</p><button class="btn primary" id="send-feedback">Send to Notant</button><p role="status" id="feedback-status"></p></form></dialog>
+</body>
+</html>

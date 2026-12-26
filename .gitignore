@@ -1,0 +1,10 @@
+.env
+.env.*
+e.nv
+.streamlit/secrets.toml
+__pycache__/
+.pilot-local/
+
+.venv/
+store/
+.study-data/
