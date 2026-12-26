@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/static/notant.svg" type="image/svg+xml">
+<title>Notant · Sample shelf</title><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/shelf.css"><script src="/static/drop-files.js" defer></script><script src="/static/shelf.js" defer></script><script src="./sample.js" defer></script></head><body><header class="topbar"><div class="brand"><img src="/static/notant.svg" alt="" width="34" height="34">Notant</div><a href="/">Open my workspace</a></header><main><p class="hint">Sample shelf · No sign-in needed. Try a numbered citation below.</p><section class="workspace">
+    <header class="collection-hero"><div><small>Personal collection</small><h1 class="shelf-title">Your study shelf.</h1></div><svg viewBox="0 0 184 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5"><path d="m19 71 68-43 79 27-69 47zM19 62l68-43 79 27-69 47zM19 53l68-43 79 27-69 47z"/><path d="m51 38 63 22m-52-29 49 17"/></g></svg></header>
+    <button type="button" class="btn lib-toggle" id="lib-toggle" aria-expanded="false" aria-controls="library">
+      Library <span class="count" id="lib-toggle-count">0 selected</span>
+    </button>
+
+    <aside class="library" id="library" aria-label="Library">
+      <div class="panel">
+        <h2>Study collection</h2>
+        <div class="field">
+          <label for="subject-select">Choose a subject</label>
+          <select id="subject-select"></select>
+        </div>
+        <form id="subject-form" class="inline-form" novalidate>
+          <label for="subject-new" class="sr">New subject name</label>
+          <input id="subject-new" type="text" maxlength="60" placeholder="New subject name" autocomplete="off">
+          <button type="submit" class="btn">Add subject</button>
+        </form>
+        <p class="form-msg" id="subject-msg" role="alert"></p>
+      </div>
+
+      <div class="panel">
+        <h2>Source shelf</h2>
+        <form id="upload-form" class="upload" novalidate>
+          <label for="file-input" class="btn wide">Drop files here or choose files</label>
+          <input id="file-input" class="sr-file" type="file" accept=".pdf,.txt" multiple>
+          <p class="hint" id="upload-name" aria-live="polite">PDF or TXT · up to 50 MB per file</p>
+          <button type="submit" class="btn primary wide" id="upload-btn" disabled>Upload to subject</button>
+        </form>
+        <p class="form-msg" id="upload-msg" role="status"></p>
+
+        <div class="files-head">
+          <span class="count" id="files-count" aria-live="polite">0 of 0 selected</span>
+          <span class="mini">
+            <button type="button" class="link" id="select-all">Select all</button>
+            <button type="button" class="link" id="select-none">Clear selection</button>
+          </span>
+        </div>
+        <label class="sr" for="shelf-search">Search filenames</label><input id="shelf-search" type="search" placeholder="Search filenames…">
+        <ul class="files" id="file-list" aria-label="Files to search"></ul>
+        <div class="shelf-pager"><span id="shelf-range" aria-live="polite"></span><button type="button" id="shelf-prev" aria-label="Previous files">‹</button><button type="button" id="shelf-next" aria-label="Next files">›</button></div>
+        <p class="empty" id="files-empty" hidden>No files in this subject yet. Upload one to get started.</p>
+      </div>
+    </aside>
+
+    <div class="study-layout">
+      <div class="study-column">
+        <form id="ask-form" class="question-strip" novalidate>
+          <label for="question">Your question</label>
+          <div><input type="text" id="question" maxlength="2000" placeholder="Type your question…"><button type="submit" class="btn primary" id="ask-btn" disabled>Ask</button></div>
+          <p class="form-msg" id="ask-msg" role="alert"></p>
+        </form>
+        <section id="answer-box" aria-label="Study answers" aria-live="polite" aria-busy="false" hidden><div id="answer-text"></div></section>
+      </div>
+      <aside class="passage-panel" aria-labelledby="passage-heading"><h2 id="passage-heading">Source passages</h2><div id="passages"></div><p id="passage-empty">Open a numbered citation to read the passage behind an answer.</p></aside>
+    </div>
+  </section>
+</main><footer class="site-footer">© 2026 Notant. All rights reserved.</footer></body></html>
